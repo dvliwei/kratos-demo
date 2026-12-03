@@ -2,7 +2,9 @@ go 1.26.1
 
 use (
 	./accesslog-service
+	./device-service
 	./gameapp-service
+	./gameuser-service
 	./gateway-service
 	./user-service
 )

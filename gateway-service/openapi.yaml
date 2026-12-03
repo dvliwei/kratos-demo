@@ -115,6 +115,25 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/gateway.v1.ListUsersReply'
+    /v1/users/add:
+        post:
+            tags:
+                - GatewayService
+            description: 创建用户
+            operationId: GatewayService_CreateUser
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/gateway.v1.CreateUserRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/gateway.v1.CreateUserReply'
     /v1/users/{id}:
         get:
             tags:
@@ -134,6 +153,25 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/gateway.v1.GetUserReply'
+    /v1/users/{id}/device_info:
+        get:
+            tags:
+                - GatewayService
+            description: 查询用户设备信息
+            operationId: GatewayService_GetUserDeviceInfo
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/gateway.v1.GetUserDeviceReply'
     /v1/users/{id}/name:
         put:
             tags:
@@ -161,6 +199,20 @@ paths:
                                 $ref: '#/components/schemas/gateway.v1.UpdateUserNameReply'
 components:
     schemas:
+        gateway.v1.CreateUserReply:
+            type: object
+            properties:
+                id:
+                    type: string
+        gateway.v1.CreateUserRequest:
+            type: object
+            properties:
+                name:
+                    type: string
+                email:
+                    type: string
+                password:
+                    type: string
         gateway.v1.GameAppInfo:
             type: object
             properties:
@@ -199,6 +251,13 @@ components:
             properties:
                 gameApp:
                     $ref: '#/components/schemas/gateway.v1.GameAppInfo'
+        gateway.v1.GetUserDeviceReply:
+            type: object
+            properties:
+                deviceId:
+                    type: string
+                deviceName:
+                    type: string
         gateway.v1.GetUserGameAppStatsReply:
             type: object
             properties:

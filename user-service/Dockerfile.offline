@@ -1,0 +1,11 @@
+FROM scratch
+
+COPY bin/user-service-linux-amd64 /app/user-service
+
+WORKDIR /app
+
+EXPOSE 8000
+EXPOSE 9100
+VOLUME /data/conf
+
+CMD ["./user-service", "-conf", "/data/conf"]

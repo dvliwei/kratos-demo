@@ -145,9 +145,15 @@ func (r *RabbitMQConsumer) Stop(context.Context) error {
 	return nil
 }
 
+/**
+ * consume consumes access log messages from RabbitMQ. 消费访问日志消息
+ * @param ctx context context.
+ * @param deliveries channel of amqp.Delivery.
+ * @return nil.
+ * */
 func (r *RabbitMQConsumer) consume(ctx context.Context, deliveries <-chan amqp.Delivery) {
 	defer close(r.done)
-
+	//常驻循环，等待消息，直到上下文取消或者消息通道关闭
 	for {
 		select {
 		case <-ctx.Done():

@@ -1,4 +1,4 @@
-FROM golang:1.19 AS builder
+FROM golang:1.24.6 AS builder
 
 COPY . /src
 WORKDIR /src
@@ -18,7 +18,7 @@ COPY --from=builder /src/bin /app
 WORKDIR /app
 
 EXPOSE 8000
-EXPOSE 9000
+EXPOSE 9100
 VOLUME /data/conf
 
-CMD ["./server", "-conf", "/data/conf"]
+CMD ["./user-service", "-conf", "/data/conf"]

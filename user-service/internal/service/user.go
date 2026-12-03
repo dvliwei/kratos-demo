@@ -95,3 +95,13 @@ func (s *UserService) UpdateUserName(ctx context.Context, in *v1.UpdateUserNameR
 		Name: name,
 	}, nil
 }
+
+func (s *UserService) CreateUser(ctx context.Context, in *v1.CreateUserRequest) (*v1.CreateUserReply, error) {
+	id, err := s.uc.CreateUser(ctx, in.GetName(), in.GetEmail(), in.GetPassword())
+	if err != nil {
+		return nil, err
+	}
+	return &v1.CreateUserReply{
+		Id: id,
+	}, nil
+}

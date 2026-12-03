@@ -22,8 +22,21 @@ service User {
 
   //修改用户名称
   rpc UpdateUserName (UpdateUserNameRequest) returns (UpdateUserNameReply);
+
+  //创建用户
+  rpc CreateUser (CreateUserRequest) returns (CreateUserReply);
 }
 
+//请求参数
+message CreateUserRequest {
+  string name = 1;
+  string email = 2;
+  string password = 3;
+}
+//返回结果
+message CreateUserReply {
+  uint64 id = 1;
+}
 // 请求参数
 message  LoginRequest{
   string email = 1;

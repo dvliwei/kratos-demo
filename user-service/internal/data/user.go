@@ -197,3 +197,16 @@ func (r *userRepo) UpdateUserName(ctx context.Context, id uint64, name string) (
 	}
 	return id, name, nil
 }
+
+func (r *userRepo) CreateUser(ctx context.Context, name, email, password string) (uint64, error) {
+	user := userModel{
+		Name:     name,
+		Email:    email,
+		Password: password,
+	}
+	result := r.db.WithContext(ctx).Create(&user)
+	if result.Error != nil {
+		return 0, result.Error
+	}
+	return user.ID, nil
+}

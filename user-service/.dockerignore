@@ -1,0 +1,7 @@
+.git
+bin/*
+!bin/user-service-linux-amd64
+tmp
+vendor
+.DS_Store
+*.log

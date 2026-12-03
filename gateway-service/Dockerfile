@@ -1,7 +1,7 @@
-FROM golang:1.19 AS builder
-
-COPY . /src
+FROM golang:1.24.6 AS builder
 WORKDIR /src
+COPY go.mod go.sum ./
+
 
 RUN GOPROXY=https://goproxy.cn make build
 
@@ -17,8 +17,8 @@ COPY --from=builder /src/bin /app
 
 WORKDIR /app
 
-EXPOSE 8000
+EXPOSE 8080
 EXPOSE 9000
 VOLUME /data/conf
 
-CMD ["./server", "-conf", "/data/conf"]
+CMD ["./gateway-service", "-conf", "/data/conf"]

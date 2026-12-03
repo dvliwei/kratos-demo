@@ -1,0 +1,85 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gameuser-service-config
+data:
+  config.yaml: |
+    node_id: 0
+    server:
+      http:
+        addr: 0.0.0.0:8110
+        timeout: 5s
+      grpc:
+        addr: 0.0.0.0:9500
+        timeout: 5s
+    data:
+      database:
+        driver: mysql
+        source: ""
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gameuser-service
+spec:
+  # Each concurrent replica needs a unique GAMEUSER_NODE_ID.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: gameuser-service
+  template:
+    metadata:
+      labels:
+        app: gameuser-service
+    spec:
+      containers:
+        - name: gameuser-service
+          image: kratos-demo/gameuser-service:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: GAMEUSER_MYSQL_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: gameuser-service-database
+                  key: dsn
+            - name: GAMEUSER_NODE_ID
+              value: "0"
+          ports:
+            - name: http
+              containerPort: 8110
+            - name: grpc
+              containerPort: 9500
+          readinessProbe:
+            grpc:
+              port: 9500
+            initialDelaySeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+          volumeMounts:
+            - name: config
+              mountPath: /data/conf
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: gameuser-service-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gameuser-service
+spec:
+  selector:
+    app: gameuser-service
+  ports:
+    - name: http
+      port: 8110
+      targetPort: http
+    - name: grpc
+      port: 9500
+      targetPort: grpc

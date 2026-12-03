@@ -18,8 +18,6 @@ import (
 	"gateway-service/internal/pkg/requestid"
 
 	"github.com/go-kratos/kratos/v2/log"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 	grpcmetadata "google.golang.org/grpc/metadata"
 )
 
@@ -37,12 +35,7 @@ func NewGameAppRepo(clients *conf.Clients, logger log.Logger) biz.GameAppRepo {
 	if clients != nil && clients.GetGameApp().GetEndpoint() != "" {
 		endpoint = clients.GetGameApp().GetEndpoint()
 	}
-	conn, err := grpc.Dial(
-		endpoint,
-		grpc.WithTransportCredentials(insecure.NewCredentials()))
-	if err != nil {
-		panic(err)
-	}
+	conn := dialInsecure(endpoint)
 	return &gameAppRepo{
 		client: gameappv1.NewGameAppServiceClient(conn),
 		logger: log.NewHelper(logger),

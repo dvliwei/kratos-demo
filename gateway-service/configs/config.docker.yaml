@@ -1,0 +1,34 @@
+server:
+  http:
+    addr: 0.0.0.0:8080
+    timeout: 1s
+  grpc:
+    addr: 0.0.0.0:9000
+    timeout: 1s
+
+data:
+  database:
+    driver: mysql
+    source: root:root123456@tcp(host.docker.internal:3306)/game_sdk_cn?parseTime=True&loc=Local
+  redis:
+    addr: host.docker.internal:6379
+    read_timeout: 0.2s
+    write_timeout: 0.2s
+    db: 1
+
+clients:
+  user:
+    endpoint: host.docker.internal:9100
+  game_app:
+    endpoint: host.docker.internal:9200
+  device:
+    endpoint: host.docker.internal:9400
+
+auth:
+  jwt:
+    password: change-me-user-service-jwt-secret
+    expire_seconds: 86400
+
+rabbitmq:
+  addr: amqp://admin:admin123@host.docker.internal:5672
+  topic: access_log

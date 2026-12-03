@@ -1,0 +1,19 @@
+syntax="proto3";
+
+option go_package = "device/v1;devicev1";
+package device.v1;
+
+service DeviceService{
+  rpc GetDevice(GetDeviceRequest) returns (GetDeviceResponse);
+}
+
+
+message GetDeviceRequest {
+  uint64 id = 1;
+}
+
+message GetDeviceResponse {
+  uint64 id = 1;
+  string name = 2;
+  string type = 3;
+}

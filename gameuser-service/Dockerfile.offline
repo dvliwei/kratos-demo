@@ -1,0 +1,6 @@
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY bin/gameuser-service-linux-amd64 /app/gameuser-service
+COPY configs/config.docker.yaml /data/conf/config.yaml
+EXPOSE 8110 9500
+ENTRYPOINT ["/app/gameuser-service"]
+CMD ["-conf", "/data/conf/config.yaml"]

@@ -24,12 +24,14 @@ type GatewayService struct {
 	v1.UnimplementedGatewayServiceServer
 	uc        *biz.UserUseCase
 	gameAppUC *biz.GameAppUseCase
+	deviceUC  *biz.DeviceUseCase
 }
 
-func NewGatewayService(uc *biz.UserUseCase, gameAppUC *biz.GameAppUseCase) *GatewayService {
+func NewGatewayService(uc *biz.UserUseCase, gameAppUC *biz.GameAppUseCase, deviceUC *biz.DeviceUseCase) *GatewayService {
 	return &GatewayService{
 		uc:        uc,
 		gameAppUC: gameAppUC,
+		deviceUC:  deviceUC,
 	}
 }
 
@@ -158,5 +160,26 @@ func (a *GatewayService) UpdateUserName(ctx context.Context, req *v1.UpdateUserN
 	return &v1.UpdateUserNameReply{
 		Id:   int64(id),
 		Name: name,
+	}, nil
+}
+
+func (a *GatewayService) CreateUser(ctx context.Context, req *v1.CreateUserRequest) (*v1.CreateUserReply, error) {
+	id, err := a.uc.CreateUser(ctx, req.GetName(), req.GetEmail(), req.GetPassword())
+	if err != nil {
+		return nil, err
+	}
+	return &v1.CreateUserReply{
+		Id: int64(id),
+	}, nil
+}
+
+func (a *GatewayService) GetUserDeviceInfo(ctx context.Context, req *v1.GetUserDeviceRequest) (*v1.GetUserDeviceReply, error) {
+	device, err := a.deviceUC.GetDevice(ctx, req.GetId())
+	if err != nil {
+		return nil, err
+	}
+	return &v1.GetUserDeviceReply{
+		DeviceId:   strconv.FormatUint(device.ID, 10),
+		DeviceName: device.Name,
 	}, nil
 }

@@ -23,15 +23,15 @@ import (
 // Injectors from wire.go:
 
 // wireApp init kratos application.
-func wireApp(confServer *conf.Server, confData *conf.Data, confRedis *conf.RedisConfig, confAuth *conf.JWTAuthConfig, logger log.Logger) (*kratos.App, func(), error) {
-	dataData, cleanup, err := data.NewData(confData, confRedis)
+func wireApp(confServer *conf.Server, confData *conf.Data, redisConfig *conf.RedisConfig, jwtAuthConfig *conf.JWTAuthConfig, logger log.Logger) (*kratos.App, func(), error) {
+	dataData, cleanup, err := data.NewData(confData, redisConfig)
 	if err != nil {
 		return nil, nil, err
 	}
 	greeterRepo := data.NewGreeterRepo(dataData, logger)
 	greeterUsecase := biz.NewGreeterUsecase(greeterRepo)
 	greeterService := service.NewGreeterService(greeterUsecase)
-	userRepo, err := data.NewUserRepo(dataData, confAuth, logger)
+	userRepo, err := data.NewUserRepo(dataData, jwtAuthConfig, logger)
 	if err != nil {
 		cleanup()
 		return nil, nil, err

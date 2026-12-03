@@ -1,0 +1,11 @@
+FROM scratch
+
+COPY bin/gateway-service-linux-amd64 /app/gateway-service
+
+WORKDIR /app
+
+EXPOSE 8080
+EXPOSE 9000
+VOLUME /data/conf
+
+CMD ["./gateway-service", "-conf", "/data/conf"]

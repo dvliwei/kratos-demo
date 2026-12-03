@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: accesslog-service-config
+data:
+  config.yaml: |
+    server:
+      http:
+        addr: 0.0.0.0:8003
+        timeout: 1s
+      grpc:
+        addr: 0.0.0.0:9300
+        timeout: 1s
+    data:
+      database:
+        driver: mysql
+        source: root:root@tcp(mysql:3306)/test?parseTime=True&loc=Local
+      redis:
+        addr: redis:6379
+        read_timeout: 0.2s
+        write_timeout: 0.2s
+    rabbitmq:
+      url: amqp://admin:admin123@rabbitmq:5672/
+      queue: access_log
+      consumer_tag: accesslog-service
+      auto_ack: false
+      prefetch_count: 1
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: accesslog-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: accesslog-service
+  template:
+    metadata:
+      labels:
+        app: accesslog-service
+    spec:
+      containers:
+        - name: accesslog-service
+          image: kratos-demo/accesslog-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8003
+            - name: grpc
+              containerPort: 9300
+          volumeMounts:
+            - name: config
+              mountPath: /data/conf
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: accesslog-service-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: accesslog-service
+spec:
+  selector:
+    app: accesslog-service
+  ports:
+    - name: http
+      port: 8003
+      targetPort: http
+    - name: grpc
+      port: 9300
+      targetPort: grpc

@@ -1,0 +1,11 @@
+FROM scratch
+
+COPY bin/gameapp-service-linux-amd64 /app/gameapp-service
+
+WORKDIR /app
+
+EXPOSE 8088
+EXPOSE 9200
+VOLUME /data/conf
+
+CMD ["./gameapp-service", "-conf", "/data/conf"]

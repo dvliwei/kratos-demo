@@ -18,8 +18,6 @@ import (
 	userv1 "user-service/api/user/v1"
 
 	"github.com/go-kratos/kratos/v2/log"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"
 )
 
@@ -30,18 +28,8 @@ type StatsRepo struct {
 }
 
 func NewStatsRepo(logger log.Logger) *StatsRepo {
-	conn, err := grpc.Dial(
-		"127.0.0.1:9100",
-		grpc.WithTransportCredentials(insecure.NewCredentials()))
-	if err != nil {
-		panic(err)
-	}
-	gameConn, err := grpc.Dial(
-		"127.0.0.1:9200",
-		grpc.WithTransportCredentials(insecure.NewCredentials()))
-	if err != nil {
-		panic(err)
-	}
+	conn := dialInsecure("127.0.0.1:9100")
+	gameConn := dialInsecure("127.0.0.1:9200")
 	return &StatsRepo{
 		client:     userv1.NewUserClient(conn),
 		gameClient: gameappv1.NewGameAppServiceClient(gameConn),

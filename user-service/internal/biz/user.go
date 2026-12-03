@@ -20,6 +20,7 @@ type UserRepo interface {
 	ListUsersWithPage(context.Context, int, int, *SearchUser) ([]*User, int64, error)
 	GetUserCount(context.Context) (uint64, error)
 	UpdateUserName(context.Context, uint64, string) (uint64, string, error)
+	CreateUser(context.Context, string, string, string) (uint64, error)
 }
 
 // UserUsecase 包含用户业务规则，定义了用户相关操作的业务逻辑。
@@ -77,4 +78,14 @@ func (uc *UserUsecase) UpdateUserName(ctx context.Context, id uint64, name strin
 		return 0, "", errors.BadRequest("USER_ID_INVALID", "user id or name is required")
 	}
 	return uc.repo.UpdateUserName(ctx, id, name)
+}
+
+func (uc *UserUsecase) CreateUser(ctx context.Context, name, email, password string) (uint64, error) {
+	if email == "" || password == "" {
+		return 0, errors.BadRequest("USER_EMAIL_INVALID", "email or password is empty")
+	}
+	if name == "" {
+		return 0, errors.BadRequest("USER_NAME_INVALID", "name is empty")
+	}
+	return uc.repo.CreateUser(ctx, name, email, password)
 }

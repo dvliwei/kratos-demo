@@ -28,12 +28,12 @@ service GatewayService {
   }
   //分页查询用户列表
   // post body json格式，参数放在请求体中
-    rpc ListUsersWithPage(ListUsersRequest) returns (ListUsersReply) {
-      option (google.api.http) = {
-        post: "/v1/users"
-        body: "*"
-      };
-    }
+  rpc ListUsersWithPage(ListUsersRequest) returns (ListUsersReply) {
+    option (google.api.http) = {
+      post: "/v1/users"
+      body: "*"
+    };
+  }
 
 
   rpc GetGameApp(GetGameAppRequest) returns (GetGameAppReply) {
@@ -55,14 +55,37 @@ service GatewayService {
     };
   }
   //修改用户名称
-    rpc UpdateUserName(UpdateUserNameRequest) returns (UpdateUserNameReply) {
-      option (google.api.http) = {
-        put: "/v1/users/{id}/name"
-        body: "*"
-      };
-    }
+  rpc UpdateUserName(UpdateUserNameRequest) returns (UpdateUserNameReply) {
+    option (google.api.http) = {
+      put: "/v1/users/{id}/name"
+      body: "*"
+    };
+  }
+  //创建用户
+  rpc CreateUser(CreateUserRequest) returns (CreateUserReply) {
+    option (google.api.http) = {
+      post: "/v1/users/add"
+      body: "*"
+    };
+  }
+
+  //查询用户设备信息
+  rpc GetUserDeviceInfo(GetUserDeviceRequest) returns (GetUserDeviceReply) {
+    option (google.api.http) = {
+      get: "/v1/users/{id}/device_info"
+    };
+  }
 }
 
+
+message CreateUserRequest {
+  string name = 1; // 用户姓名
+  string email = 2; // 用户邮箱
+  string password = 3; // 用户密码
+}
+message CreateUserReply {
+  int64 id = 1; // 用户 ID
+}
 message LoginRequest{
   string email = 1; // 用户邮箱
   string password = 2; // 用户密码
@@ -152,3 +175,12 @@ message UpdateUserNameReply {
   int64 id = 1; // 用户 ID
   string name = 2; // 更新后的用户姓名
 }
+
+
+message GetUserDeviceRequest {
+  int64 id = 1; // 用户 ID
+      }
+ message GetUserDeviceReply {
+  string device_id = 1; // 设备 ID
+      string device_name = 2; // 设备名称
+  }

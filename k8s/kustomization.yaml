@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: kratos-demo
+
+resources:
+  - namespace.yaml
+  - user-service.yaml
+  - gameapp-service.yaml
+  - gameuser-service.yaml
+  - gateway-service.yaml
+  - accesslog-service.yaml
+  - device-service.yaml

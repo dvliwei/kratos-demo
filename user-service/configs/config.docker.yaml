@@ -1,0 +1,22 @@
+server:
+  http:
+    addr: 0.0.0.0:8000
+    timeout: 1s
+  grpc:
+    addr: 0.0.0.0:9100
+    timeout: 1s
+data:
+  database:
+    driver: mysql
+    # 指向宿主机的 MySQL 服务
+    source: root:root123456@tcp(host.docker.internal:3306)/game_sdk_cn?parseTime=True&loc=Local
+  redis:
+    # 指向宿主机的 Redis 服务
+    addr: host.docker.internal:6379
+    read_timeout: 0.2s
+    write_timeout: 0.2s
+    db: 1
+auth:
+  jwt:
+    password: change-me-user-service-jwt-secret
+    expire_seconds: 86400

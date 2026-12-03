@@ -1,0 +1,326 @@
+# Generated with protoc-gen-openapi
+# https://github.com/google/gnostic/tree/master/cmd/protoc-gen-openapi
+
+openapi: 3.0.3
+info:
+    title: GameUser API
+    description: Internal player management API. Deploy behind a trusted gateway.
+    version: 0.0.1
+paths:
+    /v1/game_users:
+        post:
+            tags:
+                - GameUser
+            operationId: GameUser_CreateGameUser
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/gameuser.v1.CreateGameUserRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/gameuser.v1.CreateGameUserReply'
+    /v1/game_users/count:
+        post:
+            tags:
+                - GameUser
+            operationId: GameUser_CountGameUsers
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/gameuser.v1.CountGameUsersRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/gameuser.v1.CountGameUsersReply'
+    /v1/game_users/search:
+        post:
+            tags:
+                - GameUser
+            operationId: GameUser_ListGameUsers
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/gameuser.v1.ListGameUsersRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/gameuser.v1.ListGameUsersReply'
+    /v1/game_users/{userId}:
+        get:
+            tags:
+                - GameUser
+            operationId: GameUser_GetGameUser
+            parameters:
+                - name: userId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/gameuser.v1.GameUserReply'
+        delete:
+            tags:
+                - GameUser
+            operationId: GameUser_DeleteGameUser
+            parameters:
+                - name: userId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/gameuser.v1.DeleteGameUserReply'
+        patch:
+            tags:
+                - GameUser
+            operationId: GameUser_UpdateGameUser
+            parameters:
+                - name: userId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/gameuser.v1.UpdateGameUserRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/gameuser.v1.GameUserReply'
+components:
+    schemas:
+        gameuser.v1.CountGameUsersReply:
+            type: object
+            properties:
+                total:
+                    type: string
+        gameuser.v1.CountGameUsersRequest:
+            type: object
+            properties:
+                search:
+                    $ref: '#/components/schemas/gameuser.v1.GameUserSearch'
+        gameuser.v1.CreateGameUserReply:
+            type: object
+            properties:
+                user:
+                    $ref: '#/components/schemas/gameuser.v1.GameUserInfo'
+                initialPassword:
+                    type: string
+        gameuser.v1.CreateGameUserRequest:
+            type: object
+            properties:
+                fgameId:
+                    type: integer
+                    format: int32
+                promotesId:
+                    type: integer
+                    format: int32
+                promoteAccount:
+                    type: string
+                fregisterWay:
+                    type: integer
+                    format: int32
+                registerIp:
+                    type: string
+                sdkVersion:
+                    type: string
+                nickName:
+                    type: string
+                headImg:
+                    type: string
+        gameuser.v1.DeleteGameUserReply:
+            type: object
+            properties: {}
+        gameuser.v1.GameUserInfo:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: uint32
+                userId:
+                    type: string
+                account:
+                    type: string
+                promotesId:
+                    type: integer
+                    format: int32
+                promoteAccount:
+                    type: string
+                fgameId:
+                    type: integer
+                    format: int32
+                antiAddiction:
+                    type: integer
+                    format: int32
+                lockStatus:
+                    type: integer
+                    format: int32
+                ageStatus:
+                    type: integer
+                    format: int32
+                userName:
+                    type: string
+                userIdentificationNumber:
+                    type: string
+                fregisterWay:
+                    type: integer
+                    format: int32
+                registerWay:
+                    type: integer
+                    format: int32
+                statusType:
+                    type: integer
+                    format: int32
+                registerIp:
+                    type: string
+                registerTime:
+                    type: string
+                sdkVersion:
+                    type: string
+                nickName:
+                    type: string
+                headImg:
+                    type: string
+                debugStatus:
+                    type: integer
+                    format: int32
+                gameDebugStatus:
+                    type: integer
+                    format: int32
+                h5PayStatus:
+                    type: integer
+                    format: int32
+                idcardPi:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        gameuser.v1.GameUserReply:
+            type: object
+            properties:
+                user:
+                    $ref: '#/components/schemas/gameuser.v1.GameUserInfo'
+        gameuser.v1.GameUserSearch:
+            type: object
+            properties:
+                userId:
+                    type: string
+                account:
+                    type: string
+                fgameId:
+                    type: integer
+                    format: int32
+                promotesId:
+                    type: integer
+                    format: int32
+                lockStatus:
+                    type: integer
+                    format: int32
+                statusType:
+                    type: integer
+                    format: int32
+        gameuser.v1.ListGameUsersReply:
+            type: object
+            properties:
+                users:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/gameuser.v1.GameUserInfo'
+                nextBeforeUserId:
+                    type: string
+        gameuser.v1.ListGameUsersRequest:
+            type: object
+            properties:
+                pageSize:
+                    type: integer
+                    format: uint32
+                beforeUserId:
+                    type: string
+                search:
+                    $ref: '#/components/schemas/gameuser.v1.GameUserSearch'
+        gameuser.v1.UpdateGameUserRequest:
+            type: object
+            properties:
+                userId:
+                    type: string
+                promotesId:
+                    type: integer
+                    format: int32
+                promoteAccount:
+                    type: string
+                fgameId:
+                    type: integer
+                    format: int32
+                antiAddiction:
+                    type: integer
+                    format: int32
+                lockStatus:
+                    type: integer
+                    format: int32
+                ageStatus:
+                    type: integer
+                    format: int32
+                userName:
+                    type: string
+                userIdentificationNumber:
+                    type: string
+                registerWay:
+                    type: integer
+                    format: int32
+                statusType:
+                    type: integer
+                    format: int32
+                sdkVersion:
+                    type: string
+                nickName:
+                    type: string
+                headImg:
+                    type: string
+                debugStatus:
+                    type: integer
+                    format: int32
+                gameDebugStatus:
+                    type: integer
+                    format: int32
+                h5PayStatus:
+                    type: integer
+                    format: int32
+                idcardPi:
+                    type: string
+tags:
+    - name: GameUser

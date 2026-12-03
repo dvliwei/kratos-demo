@@ -23,26 +23,28 @@ import (
 // Injectors from wire.go:
 
 // wireApp init kratos application.
-func wireApp(confServer *conf.Server, confData *conf.Data, confClients *conf.Clients, confRedis *conf.RedisConfig, confAuth *conf.JWTAuthConfig, confRabbitMQ *conf.RabbitMQConfig, logger log.Logger) (*kratos.App, func(), error) {
-	dataData, cleanup, err := data.NewData(confData, confRedis)
+func wireApp(confServer *conf.Server, confData *conf.Data, clients *conf.Clients, redisConfig *conf.RedisConfig, jwtAuthConfig *conf.JWTAuthConfig, rabbitMQConfig *conf.RabbitMQConfig, logger log.Logger) (*kratos.App, func(), error) {
+	dataData, cleanup, err := data.NewData(confData, redisConfig)
 	if err != nil {
-		return nil, nil, err
-	}
-	accessLogPublisher, cleanup2, err := server.NewAccessLogPublisher(confRabbitMQ, logger)
-	if err != nil {
-		cleanup()
 		return nil, nil, err
 	}
 	greeterRepo := data.NewGreeterRepo(dataData, logger)
 	greeterUsecase := biz.NewGreeterUsecase(greeterRepo)
 	greeterService := service.NewGreeterService(greeterUsecase)
 	grpcServer := server.NewGRPCServer(confServer, greeterService, logger)
-	userRepo := data.NewUserRepo(confClients, logger)
+	userRepo := data.NewUserRepo(clients, logger)
 	userUseCase := biz.NewUserUsecase(userRepo)
-	gameAppRepo := data.NewGameAppRepo(confClients, logger)
+	gameAppRepo := data.NewGameAppRepo(clients, logger)
 	gameAppUseCase := biz.NewGameAppUseCase(gameAppRepo)
-	gatewayService := service.NewGatewayService(userUseCase, gameAppUseCase)
-	httpServer := server.NewHTTPServer(confServer, confAuth, dataData, greeterService, gatewayService, accessLogPublisher, logger)
+	deviceRepo := data.NewDeviceRepo(clients, logger)
+	deviceUseCase := biz.NewDeviceUseCase(deviceRepo)
+	gatewayService := service.NewGatewayService(userUseCase, gameAppUseCase, deviceUseCase)
+	accessLogPublisher, cleanup2, err := server.NewAccessLogPublisher(rabbitMQConfig, logger)
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	httpServer := server.NewHTTPServer(confServer, jwtAuthConfig, dataData, greeterService, gatewayService, accessLogPublisher, logger)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
 		cleanup2()

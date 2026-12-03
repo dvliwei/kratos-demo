@@ -1,6 +1,6 @@
 # Kratos Demo 微服务项目
 
-这是一个基于 Go Kratos 的多服务示例项目，当前包含网关服务、用户服务、游戏应用服务和访问日志消费服务。项目通过 `go.work` 管理多个 Go module，适合用来练习 Kratos 的 HTTP/gRPC、服务分层、网关聚合、统一响应、JWT 登录、分页筛选、数据库访问和 RabbitMQ 异步日志消费。
+这是一个基于 Go Kratos 的多服务示例项目，当前包含网关服务、邮箱用户服务、游戏玩家服务、游戏应用服务、设备服务和访问日志消费服务。项目通过 `go.work` 管理多个 Go module，适合用来练习 Kratos 的 HTTP/gRPC、服务分层、网关聚合、统一响应、JWT 登录、分页筛选、数据库访问和 RabbitMQ 异步日志消费。
 
 ## 项目结构
 
@@ -9,6 +9,7 @@ kratos-demo/
 ├── gateway-service/   # 对外 HTTP 网关，聚合 user-service 与 gameapp-service
 ├── user-service/      # 用户服务，提供登录、用户查询、分页查询
 ├── gameapp-service/   # 游戏应用服务，提供游戏应用查询
+├── gameuser-service/  # 游戏玩家服务，按 user_id % 100 分表，提供玩家增删改查
 ├── accesslog-service/ # RabbitMQ 访问日志消费者，当前消费后打印日志
 ├── rabbitmq/          # 本地 RabbitMQ Docker Compose 和启动脚本
 ├── vendor/            # 依赖缓存
@@ -23,6 +24,8 @@ kratos-demo/
 | gateway-service | `:8080` | `:9000` | 对外统一入口，负责 HTTP 路由、统一响应包装、request_id 生成与透传 |
 | user-service | `:8000` | `:9100` | 用户登录、用户详情、用户分页查询、用户总数统计 |
 | gameapp-service | `:8088` | `:9200` | 游戏应用详情、分页查询、应用总数统计 |
+| gameuser-service | `:8110` | `:9500` | 游戏玩家创建、查询、游标分页、修改、软删除和统计，详见 [服务说明](gameuser-service/README.md) |
+| device-service | `:8100` | `:9400` | 按用户 ID 查询设备信息（分表 `tab_user_devices_<id%100>`） |
 | accesslog-service | `:8003` | `:9300` | 消费 RabbitMQ `access_log` 队列，当前收到后打印并确认消息 |
 
 ## 调用关系
@@ -35,6 +38,7 @@ kratos-demo/
 gateway-service
   |-- gRPC --> user-service
   |-- gRPC --> gameapp-service
+  |-- gRPC --> device-service
   |-- RabbitMQ(access_log) --> accesslog-service
 ```
 
@@ -163,6 +167,8 @@ clients:
     endpoint: 127.0.0.1:9100
   game_app:
     endpoint: 127.0.0.1:9200
+  device:
+    endpoint: 127.0.0.1:9400
 ```
 
 `gateway-service` 通过 `rabbitmq` 配置发布访问日志：
@@ -192,6 +198,16 @@ auth:
     password: change-me-user-service-jwt-secret
     expire_seconds: 86400
 ```
+
+`device-service` 额外包含 JWT 配置：
+
+```yaml
+auth:
+  jwt:
+    password: change-me-device-service-jwt-secret
+    expire_seconds: 86400
+```
+
 
 生产环境请替换数据库连接和 JWT 密钥。
 

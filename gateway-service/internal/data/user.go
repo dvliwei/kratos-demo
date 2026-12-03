@@ -19,8 +19,6 @@ import (
 	userv1 "user-service/api/user/v1"
 
 	"github.com/go-kratos/kratos/v2/log"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 	grpcmetadata "google.golang.org/grpc/metadata"
 )
 
@@ -34,12 +32,7 @@ func NewUserRepo(clients *conf.Clients, logger log.Logger) biz.UserRepo {
 	if clients != nil && clients.GetUser().GetEndpoint() != "" {
 		endpoint = clients.GetUser().GetEndpoint()
 	}
-	conn, err := grpc.Dial(
-		endpoint,
-		grpc.WithTransportCredentials(insecure.NewCredentials()))
-	if err != nil {
-		panic(err)
-	}
+	conn := dialInsecure(endpoint)
 	return &userRepo{
 		client: userv1.NewUserClient(conn),
 		logger: log.NewHelper(logger),
@@ -128,4 +121,16 @@ func (r *userRepo) UpdateUserName(ctx context.Context, id int64, name string) (u
 		return 0, "", err
 	}
 	return resp.Id, resp.Name, nil
+}
+func (r *userRepo) CreateUser(ctx context.Context, name, email, password string) (uint64, error) {
+	ctx = withRequestID(ctx)
+	resp, err := r.client.CreateUser(ctx, &userv1.CreateUserRequest{
+		Name:     name,
+		Email:    email,
+		Password: password,
+	})
+	if err != nil {
+		return 0, err
+	}
+	return resp.Id, nil
 }

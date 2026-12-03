@@ -1,0 +1,68 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gameapp-service-config
+data:
+  config.yaml: |
+    server:
+      http:
+        addr: 0.0.0.0:8088
+        timeout: 1s
+      grpc:
+        addr: 0.0.0.0:9200
+        timeout: 1s
+    data:
+      database:
+        driver: mysql
+        source: root:root123456@tcp(mysql:3306)/game_sdk_cn?parseTime=True&loc=Local
+      redis:
+        addr: redis:6379
+        read_timeout: 0.2s
+        write_timeout: 0.2s
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gameapp-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gameapp-service
+  template:
+    metadata:
+      labels:
+        app: gameapp-service
+    spec:
+      containers:
+        - name: gameapp-service
+          image: kratos-demo/gameapp-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8088
+            - name: grpc
+              containerPort: 9200
+          volumeMounts:
+            - name: config
+              mountPath: /data/conf
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: gameapp-service-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gameapp-service
+spec:
+  selector:
+    app: gameapp-service
+  ports:
+    - name: http
+      port: 8088
+      targetPort: http
+    - name: grpc
+      port: 9200
+      targetPort: grpc

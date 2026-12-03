@@ -50,6 +50,11 @@ api:
 build:
 	mkdir -p bin/ && go build -ldflags "-X main.Version=$(VERSION)" -o ./bin/ ./...
 
+.PHONY: build-linux-amd64
+# build linux amd64 binary for offline Docker packaging
+build-linux-amd64:
+	mkdir -p bin/ && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "-X main.Version=$(VERSION)" -o ./bin/gateway-service-linux-amd64 ./cmd/gateway-service
+
 .PHONY: generate
 # generate
 generate:

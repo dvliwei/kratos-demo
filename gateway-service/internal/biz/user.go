@@ -34,6 +34,7 @@ type UserRepo interface {
 	Login(ctx context.Context, email string, password string) (*string, *string, error)
 	GetUserCount(ctx context.Context) (uint64, error)
 	UpdateUserName(ctx context.Context, id int64, name string) (uint64, string, error)
+	CreateUser(ctx context.Context, name, email, password string) (uint64, error)
 }
 type UserUseCase struct {
 	repo UserRepo
@@ -79,4 +80,12 @@ func (a *UserUseCase) UpdateUserName(ctx context.Context, id int64, name string)
 		return 0, "", errors.BadRequest("USER_ID_INVALID", "user id or name is required")
 	}
 	return a.repo.UpdateUserName(ctx, id, name)
+}
+
+// CreateUser 创建用户
+func (a *UserUseCase) CreateUser(ctx context.Context, name, email, password string) (uint64, error) {
+	if name == "" || email == "" || password == "" {
+		return 0, errors.BadRequest("USER_NAME_INVALID", "name, email, or password is empty")
+	}
+	return a.repo.CreateUser(ctx, name, email, password)
 }
