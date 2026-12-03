@@ -76,7 +76,7 @@ make docker-build PLATFORM=linux/arm64
 
 ## Deploy to Kubernetes
 
-Before deploying `gameuser-service`, initialize the supplied player tables and create the `gameuser-service-database` Secret. Follow [the player service instructions](gameuser-service/README.md). Its default deployment uses one replica with node ID 0; every concurrent instance requires a different node ID.
+Before deploying `gameuser-service`, initialize the supplied player tables and create the `gameuser-service-database` and `gameuser-service-auth` Secrets. The auth Secret supplies a separate `GAMEUSER_JWT_SECRET` of at least 32 bytes for player login tokens. Follow [the player service instructions](gameuser-service/README.md). Its default deployment uses one replica with node ID 0; every concurrent instance requires a different node ID. Gateway player login connects to `gameuser-service:9500`.
 
 Apply the example manifests:
 

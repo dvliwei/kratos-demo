@@ -44,6 +44,12 @@ func run(path string, logger log.Logger) error {
 	if err := c.Scan(&bc); err != nil {
 		return err
 	}
+	if secret, ok := os.LookupEnv("GAMEUSER_JWT_SECRET"); ok {
+		if bc.Auth == nil {
+			bc.Auth = &conf.Auth{}
+		}
+		bc.Auth.JwtSecret = secret
+	}
 	if source, ok := os.LookupEnv("GAMEUSER_MYSQL_DSN"); ok {
 		if bc.Data == nil {
 			bc.Data = &conf.Data{}
@@ -67,7 +73,7 @@ func run(path string, logger log.Logger) error {
 	if err != nil {
 		return err
 	}
-	app, cleanup, err := wireApp(bc.Server, bc.Data, ids, logger)
+	app, cleanup, err := wireApp(bc.Server, bc.Data, ids, bc.Auth, logger)
 	if err != nil {
 		return err
 	}

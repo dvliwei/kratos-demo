@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"gateway-service/internal/pkg/requestid"
@@ -68,17 +69,32 @@ func accessLogMiddleware(logger log.Logger, publisher *AccessLogPublisher) func(
 				statusCode = http.StatusOK
 			}
 			cost := time.Since(start)
+			headers := r.Header.Clone()
+			for name := range headers {
+				switch strings.ToLower(name) {
+				case "authorization", "proxy-authorization", "cookie", userTokenHeader, "game-user-token":
+					headers[name] = []string{"[REDACTED]"}
+				}
+			}
+			requestLog := truncateAccessLogBody(requestBody)
+			responseLog := truncateAccessLogBody(recorder.body.Bytes())
+			queryLog := r.URL.RawQuery
+			if r.URL.Path == "/v1/login" || r.URL.Path == "/v1/game_users/login" || r.URL.Path == "/v1/users/add" {
+				requestLog = "[REDACTED]"
+				responseLog = "[REDACTED]"
+				queryLog = "[REDACTED]"
+			}
 			accessLog := networkRequest{
 				Method:       r.Method,
 				Path:         r.URL.Path,
-				Query:        r.URL.RawQuery,
-				Header:       r.Header.Clone(),
-				UserToken:    r.Header.Get(userTokenHeader),
+				Query:        queryLog,
+				Header:       headers,
+				UserToken:    headers.Get(userTokenHeader),
 				RequestId:    requestid.FromContext(r.Context()),
 				Status:       statusCode,
 				CostMs:       cost.Milliseconds(),
-				RequestBody:  truncateAccessLogBody(requestBody),
-				ResponseBody: truncateAccessLogBody(recorder.body.Bytes()),
+				RequestBody:  requestLog,
+				ResponseBody: responseLog,
 				CreatedAt:    start.Format(time.RFC3339Nano),
 			}
 			helper.Infof(

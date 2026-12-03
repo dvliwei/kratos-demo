@@ -23,6 +23,8 @@ clients:
     endpoint: host.docker.internal:9200
   device:
     endpoint: host.docker.internal:9400
+  game_user:
+    endpoint: host.docker.internal:9500
 
 auth:
   jwt:

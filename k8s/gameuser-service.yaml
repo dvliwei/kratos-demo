@@ -5,6 +5,9 @@ metadata:
 data:
   config.yaml: |
     node_id: 0
+    auth:
+      jwt_secret: ""
+      expire_seconds: 86400
     server:
       http:
         addr: 0.0.0.0:8110
@@ -46,6 +49,11 @@ spec:
                   key: dsn
             - name: GAMEUSER_NODE_ID
               value: "0"
+            - name: GAMEUSER_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: gameuser-service-auth
+                  key: jwt-secret
           ports:
             - name: http
               containerPort: 8110

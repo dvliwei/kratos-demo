@@ -27,6 +27,8 @@ data:
         endpoint: gameapp-service:9200
       device:
         endpoint: device-service:9400
+      game_user:
+        endpoint: gameuser-service:9500
     auth:
       jwt:
         password: change-me-user-service-jwt-secret

@@ -13,7 +13,7 @@ import (
 	gormlog "gorm.io/gorm/logger"
 )
 
-var ProviderSet = wire.NewSet(NewData, NewGameUserRepo)
+var ProviderSet = wire.NewSet(NewData, NewGameUserRepo, NewGameUserLoginRepo)
 
 type Data struct{ db *gorm.DB }
 

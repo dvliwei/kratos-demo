@@ -5,6 +5,7 @@ go 1.26.0
 require (
 	device.service v0.0.0
 	gameapp-service v0.0.0
+	gameuser-service v0.0.0
 	github.com/go-kratos/kratos/v2 v2.9.2
 	github.com/google/wire v0.7.0
 	github.com/rabbitmq/amqp091-go v1.11.0
@@ -41,5 +42,7 @@ require (
 replace device.service => ../device-service
 
 replace gameapp-service => ../gameapp-service
+
+replace gameuser-service => ../gameuser-service
 
 replace user-service => ../user-service

@@ -19,6 +19,7 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
+	GameUser_LoginGameUser_FullMethodName  = "/gameuser.v1.GameUser/LoginGameUser"
 	GameUser_CreateGameUser_FullMethodName = "/gameuser.v1.GameUser/CreateGameUser"
 	GameUser_GetGameUser_FullMethodName    = "/gameuser.v1.GameUser/GetGameUser"
 	GameUser_ListGameUsers_FullMethodName  = "/gameuser.v1.GameUser/ListGameUsers"
@@ -31,6 +32,8 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type GameUserClient interface {
+	// Public HTTP entry is provided by gateway-service.
+	LoginGameUser(ctx context.Context, in *LoginGameUserRequest, opts ...grpc.CallOption) (*LoginGameUserReply, error)
 	CreateGameUser(ctx context.Context, in *CreateGameUserRequest, opts ...grpc.CallOption) (*CreateGameUserReply, error)
 	GetGameUser(ctx context.Context, in *GetGameUserRequest, opts ...grpc.CallOption) (*GameUserReply, error)
 	ListGameUsers(ctx context.Context, in *ListGameUsersRequest, opts ...grpc.CallOption) (*ListGameUsersReply, error)
@@ -45,6 +48,15 @@ type gameUserClient struct {
 
 func NewGameUserClient(cc grpc.ClientConnInterface) GameUserClient {
 	return &gameUserClient{cc}
+}
+
+func (c *gameUserClient) LoginGameUser(ctx context.Context, in *LoginGameUserRequest, opts ...grpc.CallOption) (*LoginGameUserReply, error) {
+	out := new(LoginGameUserReply)
+	err := c.cc.Invoke(ctx, GameUser_LoginGameUser_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *gameUserClient) CreateGameUser(ctx context.Context, in *CreateGameUserRequest, opts ...grpc.CallOption) (*CreateGameUserReply, error) {
@@ -105,6 +117,8 @@ func (c *gameUserClient) CountGameUsers(ctx context.Context, in *CountGameUsersR
 // All implementations must embed UnimplementedGameUserServer
 // for forward compatibility
 type GameUserServer interface {
+	// Public HTTP entry is provided by gateway-service.
+	LoginGameUser(context.Context, *LoginGameUserRequest) (*LoginGameUserReply, error)
 	CreateGameUser(context.Context, *CreateGameUserRequest) (*CreateGameUserReply, error)
 	GetGameUser(context.Context, *GetGameUserRequest) (*GameUserReply, error)
 	ListGameUsers(context.Context, *ListGameUsersRequest) (*ListGameUsersReply, error)
@@ -118,6 +132,9 @@ type GameUserServer interface {
 type UnimplementedGameUserServer struct {
 }
 
+func (UnimplementedGameUserServer) LoginGameUser(context.Context, *LoginGameUserRequest) (*LoginGameUserReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method LoginGameUser not implemented")
+}
 func (UnimplementedGameUserServer) CreateGameUser(context.Context, *CreateGameUserRequest) (*CreateGameUserReply, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateGameUser not implemented")
 }
@@ -147,6 +164,24 @@ type UnsafeGameUserServer interface {
 
 func RegisterGameUserServer(s grpc.ServiceRegistrar, srv GameUserServer) {
 	s.RegisterService(&GameUser_ServiceDesc, srv)
+}
+
+func _GameUser_LoginGameUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LoginGameUserRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameUserServer).LoginGameUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameUser_LoginGameUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameUserServer).LoginGameUser(ctx, req.(*LoginGameUserRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _GameUser_CreateGameUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -264,6 +299,10 @@ var GameUser_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "gameuser.v1.GameUser",
 	HandlerType: (*GameUserServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "LoginGameUser",
+			Handler:    _GameUser_LoginGameUser_Handler,
+		},
 		{
 			MethodName: "CreateGameUser",
 			Handler:    _GameUser_CreateGameUser_Handler,

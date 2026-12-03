@@ -19,14 +19,20 @@ import (
 
 // Injectors from wire.go:
 
-func wireApp(confServer *conf.Server, confData *conf.Data, generator *idgen.Generator, logger log.Logger) (*kratos.App, func(), error) {
+func wireApp(confServer *conf.Server, confData *conf.Data, generator *idgen.Generator, auth *conf.Auth, logger log.Logger) (*kratos.App, func(), error) {
 	dataData, cleanup, err := data.NewData(confData)
 	if err != nil {
 		return nil, nil, err
 	}
 	gameUserRepo := data.NewGameUserRepo(dataData, logger)
 	gameUserUsecase := biz.NewGameUserUsecase(gameUserRepo, generator)
-	gameUserService := service.NewGameUserService(gameUserUsecase)
+	gameUserLoginRepo := data.NewGameUserLoginRepo(dataData, logger)
+	gameUserLoginUsecase, err := biz.NewGameUserLoginUsecase(gameUserLoginRepo, auth)
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	gameUserService := service.NewGameUserService(gameUserUsecase, gameUserLoginUsecase)
 	grpcServer := server.NewGRPCServer(confServer, gameUserService, logger)
 	httpServer := server.NewHTTPServer(confServer, gameUserService, logger)
 	app := newApp(logger, grpcServer, httpServer)

@@ -13,6 +13,10 @@ option go_package = "gateway-service/api/gateway/v1;v1";
 
 //Gateway 对外提供 HTTP API 接口
 service GatewayService {
+  // 游戏玩家账号密码登录
+  rpc LoginGameUser(GameUserLoginRequest) returns (GameUserLoginReply) {
+    option (google.api.http) = { post: "/v1/game_users/login" body: "*" };
+  }
   // 用户邮箱密码登录
   rpc Login(LoginRequest) returns (LoginReply) {
     option (google.api.http) = {
@@ -75,6 +79,19 @@ service GatewayService {
       get: "/v1/users/{id}/device_info"
     };
   }
+}
+
+message GameUserLoginRequest {
+  string account = 1;
+  string password = 2;
+  optional int64 user_id = 3;
+}
+message GameUserLoginReply {
+  int64 user_id = 1;
+  string account = 2;
+  string nick_name = 3;
+  string token = 4;
+  int64 expires_at = 5;
 }
 
 

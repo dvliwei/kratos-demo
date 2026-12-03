@@ -27,6 +27,7 @@ const OperationGatewayServiceGetUserGameAppStats = "/gateway.v1.GatewayService/G
 const OperationGatewayServiceListGameAppsWithPage = "/gateway.v1.GatewayService/ListGameAppsWithPage"
 const OperationGatewayServiceListUsersWithPage = "/gateway.v1.GatewayService/ListUsersWithPage"
 const OperationGatewayServiceLogin = "/gateway.v1.GatewayService/Login"
+const OperationGatewayServiceLoginGameUser = "/gateway.v1.GatewayService/LoginGameUser"
 const OperationGatewayServiceUpdateUserName = "/gateway.v1.GatewayService/UpdateUserName"
 
 type GatewayServiceHTTPServer interface {
@@ -46,12 +47,15 @@ type GatewayServiceHTTPServer interface {
 	ListUsersWithPage(context.Context, *ListUsersRequest) (*ListUsersReply, error)
 	// Login 用户邮箱密码登录
 	Login(context.Context, *LoginRequest) (*LoginReply, error)
+	// LoginGameUser 游戏玩家账号密码登录
+	LoginGameUser(context.Context, *GameUserLoginRequest) (*GameUserLoginReply, error)
 	// UpdateUserName修改用户名称
 	UpdateUserName(context.Context, *UpdateUserNameRequest) (*UpdateUserNameReply, error)
 }
 
 func RegisterGatewayServiceHTTPServer(s *http.Server, srv GatewayServiceHTTPServer) {
 	r := s.Route("/")
+	r.POST("/v1/game_users/login", _GatewayService_LoginGameUser0_HTTP_Handler(srv))
 	r.POST("/v1/login", _GatewayService_Login0_HTTP_Handler(srv))
 	r.GET("/v1/users/{id}", _GatewayService_GetGatewayInfo0_HTTP_Handler(srv))
 	r.POST("/v1/users", _GatewayService_ListUsersWithPage0_HTTP_Handler(srv))
@@ -61,6 +65,28 @@ func RegisterGatewayServiceHTTPServer(s *http.Server, srv GatewayServiceHTTPServ
 	r.PUT("/v1/users/{id}/name", _GatewayService_UpdateUserName0_HTTP_Handler(srv))
 	r.POST("/v1/users/add", _GatewayService_CreateUser0_HTTP_Handler(srv))
 	r.GET("/v1/users/{id}/device_info", _GatewayService_GetUserDeviceInfo0_HTTP_Handler(srv))
+}
+
+func _GatewayService_LoginGameUser0_HTTP_Handler(srv GatewayServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GameUserLoginRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationGatewayServiceLoginGameUser)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.LoginGameUser(ctx, req.(*GameUserLoginRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*GameUserLoginReply)
+		return ctx.Result(200, reply)
+	}
 }
 
 func _GatewayService_Login0_HTTP_Handler(srv GatewayServiceHTTPServer) func(ctx http.Context) error {
@@ -278,6 +304,8 @@ type GatewayServiceHTTPClient interface {
 	ListUsersWithPage(ctx context.Context, req *ListUsersRequest, opts ...http.CallOption) (rsp *ListUsersReply, err error)
 	// Login 用户邮箱密码登录
 	Login(ctx context.Context, req *LoginRequest, opts ...http.CallOption) (rsp *LoginReply, err error)
+	// LoginGameUser 游戏玩家账号密码登录
+	LoginGameUser(ctx context.Context, req *GameUserLoginRequest, opts ...http.CallOption) (rsp *GameUserLoginReply, err error)
 	// UpdateUserName修改用户名称
 	UpdateUserName(ctx context.Context, req *UpdateUserNameRequest, opts ...http.CallOption) (rsp *UpdateUserNameReply, err error)
 }
@@ -394,6 +422,20 @@ func (c *GatewayServiceHTTPClientImpl) Login(ctx context.Context, in *LoginReque
 	pattern := "/v1/login"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationGatewayServiceLogin))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// LoginGameUser 游戏玩家账号密码登录
+func (c *GatewayServiceHTTPClientImpl) LoginGameUser(ctx context.Context, in *GameUserLoginRequest, opts ...http.CallOption) (*GameUserLoginReply, error) {
+	var out GameUserLoginReply
+	pattern := "/v1/game_users/login"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationGatewayServiceLoginGameUser))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {

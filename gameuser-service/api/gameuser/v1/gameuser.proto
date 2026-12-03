@@ -7,6 +7,8 @@ import "google/protobuf/timestamp.proto";
 
 // Internal player management API. Deploy behind a trusted gateway.
 service GameUser {
+  // Public HTTP entry is provided by gateway-service.
+  rpc LoginGameUser(LoginGameUserRequest) returns (LoginGameUserReply);
   rpc CreateGameUser(CreateGameUserRequest) returns (CreateGameUserReply) {
     option (google.api.http) = {post: "/v1/game_users" body: "*"};
   }
@@ -25,6 +27,19 @@ service GameUser {
   rpc CountGameUsers(CountGameUsersRequest) returns (CountGameUsersReply) {
     option (google.api.http) = {post: "/v1/game_users/count" body: "*"};
   }
+}
+
+message LoginGameUserRequest {
+  string account = 1;
+  string password = 2;
+  optional int64 user_id = 3; // Optional shard hint, required for ambiguous legacy accounts.
+}
+message LoginGameUserReply {
+  int64 user_id = 1;
+  string account = 2;
+  string nick_name = 3;
+  string token = 4;
+  int64 expires_at = 5;
 }
 
 message GameUserInfo {

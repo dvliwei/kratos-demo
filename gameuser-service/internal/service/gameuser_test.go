@@ -37,7 +37,7 @@ func (r *testRepo) Update(_ context.Context, id int64, fields map[string]any) (*
 func TestHTTPPatchPreservesExplicitZeroAndHidesCredentials(t *testing.T) {
 	r := &testRepo{}
 	g, _ := idgen.New(0)
-	s := NewGameUserService(biz.NewGameUserUsecase(r, g))
+	s := NewGameUserService(biz.NewGameUserUsecase(r, g), nil)
 	h := khttp.NewServer()
 	v1.RegisterGameUserHTTPServer(h, s)
 	req := httptest.NewRequest("PATCH", "/v1/game_users/101", strings.NewReader(`{"lock_status":0}`))
@@ -72,7 +72,7 @@ func TestHTTPPatchPreservesExplicitZeroAndHidesCredentials(t *testing.T) {
 
 func TestGRPCValidationStatus(t *testing.T) {
 	g, _ := idgen.New(0)
-	s := NewGameUserService(biz.NewGameUserUsecase(&testRepo{}, g))
+	s := NewGameUserService(biz.NewGameUserUsecase(&testRepo{}, g), nil)
 	lis := bufconn.Listen(1 << 20)
 	srv := kgrpc.NewServer(kgrpc.DisableReflection())
 	v1.RegisterGameUserServer(srv, s)

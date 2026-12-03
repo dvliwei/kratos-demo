@@ -15,10 +15,21 @@ var ProviderSet = wire.NewSet(NewGameUserService)
 
 type GameUserService struct {
 	v1.UnimplementedGameUserServer
-	uc *biz.GameUserUsecase
+	uc    *biz.GameUserUsecase
+	login *biz.GameUserLoginUsecase
 }
 
-func NewGameUserService(uc *biz.GameUserUsecase) *GameUserService { return &GameUserService{uc: uc} }
+func NewGameUserService(uc *biz.GameUserUsecase, login *biz.GameUserLoginUsecase) *GameUserService {
+	return &GameUserService{uc: uc, login: login}
+}
+
+func (s *GameUserService) LoginGameUser(ctx context.Context, in *v1.LoginGameUserRequest) (*v1.LoginGameUserReply, error) {
+	result, err := s.login.Login(ctx, biz.LoginInput{Account: in.GetAccount(), Password: in.GetPassword(), UserID: in.UserId})
+	if err != nil {
+		return nil, err
+	}
+	return &v1.LoginGameUserReply{UserId: result.UserID, Account: result.Account, NickName: result.NickName, Token: result.Token, ExpiresAt: result.ExpiresAt}, nil
+}
 
 func (s *GameUserService) CreateGameUser(ctx context.Context, in *v1.CreateGameUserRequest) (*v1.CreateGameUserReply, error) {
 	u, password, err := s.uc.Create(ctx, &biz.GameUser{FGameID: in.GetFgameId(), PromotesID: in.GetPromotesId(), PromoteAccount: in.GetPromoteAccount(),

@@ -24,6 +24,7 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
+	GatewayService_LoginGameUser_FullMethodName        = "/gateway.v1.GatewayService/LoginGameUser"
 	GatewayService_Login_FullMethodName                = "/gateway.v1.GatewayService/Login"
 	GatewayService_GetGatewayInfo_FullMethodName       = "/gateway.v1.GatewayService/GetGatewayInfo"
 	GatewayService_ListUsersWithPage_FullMethodName    = "/gateway.v1.GatewayService/ListUsersWithPage"
@@ -39,6 +40,8 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type GatewayServiceClient interface {
+	// 游戏玩家账号密码登录
+	LoginGameUser(ctx context.Context, in *GameUserLoginRequest, opts ...grpc.CallOption) (*GameUserLoginReply, error)
 	// 用户邮箱密码登录
 	Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*LoginReply, error)
 	// 获取网关信息
@@ -65,6 +68,15 @@ type gatewayServiceClient struct {
 
 func NewGatewayServiceClient(cc grpc.ClientConnInterface) GatewayServiceClient {
 	return &gatewayServiceClient{cc}
+}
+
+func (c *gatewayServiceClient) LoginGameUser(ctx context.Context, in *GameUserLoginRequest, opts ...grpc.CallOption) (*GameUserLoginReply, error) {
+	out := new(GameUserLoginReply)
+	err := c.cc.Invoke(ctx, GatewayService_LoginGameUser_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *gatewayServiceClient) Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*LoginReply, error) {
@@ -152,6 +164,8 @@ func (c *gatewayServiceClient) GetUserDeviceInfo(ctx context.Context, in *GetUse
 // All implementations must embed UnimplementedGatewayServiceServer
 // for forward compatibility
 type GatewayServiceServer interface {
+	// 游戏玩家账号密码登录
+	LoginGameUser(context.Context, *GameUserLoginRequest) (*GameUserLoginReply, error)
 	// 用户邮箱密码登录
 	Login(context.Context, *LoginRequest) (*LoginReply, error)
 	// 获取网关信息
@@ -177,6 +191,9 @@ type GatewayServiceServer interface {
 type UnimplementedGatewayServiceServer struct {
 }
 
+func (UnimplementedGatewayServiceServer) LoginGameUser(context.Context, *GameUserLoginRequest) (*GameUserLoginReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method LoginGameUser not implemented")
+}
 func (UnimplementedGatewayServiceServer) Login(context.Context, *LoginRequest) (*LoginReply, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Login not implemented")
 }
@@ -215,6 +232,24 @@ type UnsafeGatewayServiceServer interface {
 
 func RegisterGatewayServiceServer(s grpc.ServiceRegistrar, srv GatewayServiceServer) {
 	s.RegisterService(&GatewayService_ServiceDesc, srv)
+}
+
+func _GatewayService_LoginGameUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GameUserLoginRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GatewayServiceServer).LoginGameUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GatewayService_LoginGameUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GatewayServiceServer).LoginGameUser(ctx, req.(*GameUserLoginRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _GatewayService_Login_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -386,6 +421,10 @@ var GatewayService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "gateway.v1.GatewayService",
 	HandlerType: (*GatewayServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "LoginGameUser",
+			Handler:    _GatewayService_LoginGameUser_Handler,
+		},
 		{
 			MethodName: "Login",
 			Handler:    _GatewayService_Login_Handler,

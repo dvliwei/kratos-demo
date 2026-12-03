@@ -1,4 +1,8 @@
 node_id: 0
+auth:
+  # Set GAMEUSER_JWT_SECRET to a separate random secret of at least 32 bytes.
+  jwt_secret: ""
+  expire_seconds: 86400
 server:
   http:
     addr: 127.0.0.1:8110

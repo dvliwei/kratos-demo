@@ -22,17 +22,27 @@ import (
 type GatewayService struct {
 	// 实现 GatewayServiceServer 接口
 	v1.UnimplementedGatewayServiceServer
-	uc        *biz.UserUseCase
-	gameAppUC *biz.GameAppUseCase
-	deviceUC  *biz.DeviceUseCase
+	uc         *biz.UserUseCase
+	gameAppUC  *biz.GameAppUseCase
+	deviceUC   *biz.DeviceUseCase
+	gameUserUC *biz.GameUserUseCase
 }
 
-func NewGatewayService(uc *biz.UserUseCase, gameAppUC *biz.GameAppUseCase, deviceUC *biz.DeviceUseCase) *GatewayService {
+func NewGatewayService(uc *biz.UserUseCase, gameAppUC *biz.GameAppUseCase, deviceUC *biz.DeviceUseCase, gameUserUC *biz.GameUserUseCase) *GatewayService {
 	return &GatewayService{
-		uc:        uc,
-		gameAppUC: gameAppUC,
-		deviceUC:  deviceUC,
+		uc:         uc,
+		gameAppUC:  gameAppUC,
+		deviceUC:   deviceUC,
+		gameUserUC: gameUserUC,
 	}
+}
+
+func (a *GatewayService) LoginGameUser(ctx context.Context, req *v1.GameUserLoginRequest) (*v1.GameUserLoginReply, error) {
+	result, err := a.gameUserUC.Login(ctx, req.GetAccount(), req.GetPassword(), req.UserId)
+	if err != nil {
+		return nil, err
+	}
+	return &v1.GameUserLoginReply{UserId: result.UserID, Account: result.Account, NickName: result.NickName, Token: result.Token, ExpiresAt: result.ExpiresAt}, nil
 }
 
 func (a *GatewayService) GetGatewayInfo(ctx context.Context, req *v1.GetUserRequest) (*v1.GetUserReply, error) {

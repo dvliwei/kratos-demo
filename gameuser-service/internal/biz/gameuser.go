@@ -14,7 +14,7 @@ import (
 	"github.com/google/wire"
 )
 
-var ProviderSet = wire.NewSet(NewGameUserUsecase)
+var ProviderSet = wire.NewSet(NewGameUserUsecase, NewGameUserLoginUsecase)
 
 type GameUser struct {
 	ID                       uint32

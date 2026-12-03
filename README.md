@@ -39,6 +39,7 @@ gateway-service
   |-- gRPC --> user-service
   |-- gRPC --> gameapp-service
   |-- gRPC --> device-service
+  |-- gRPC --> gameuser-service（游戏玩家登录）
   |-- RabbitMQ(access_log) --> accesslog-service
 ```
 
@@ -79,6 +80,7 @@ gateway-service
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | `POST` | `/v1/login` | 用户邮箱密码登录 |
+| `POST` | `/v1/game_users/login` | 游戏玩家账号密码登录，支持可选 user_id 精准定位分表 |
 | `GET` | `/v1/users/{id}` | 查询用户详情 |
 | `POST` | `/v1/users` | 分页查询用户列表 |
 | `GET` | `/v1/game_app/{id}` | 查询游戏应用详情 |
@@ -169,6 +171,8 @@ clients:
     endpoint: 127.0.0.1:9200
   device:
     endpoint: 127.0.0.1:9400
+  game_user:
+    endpoint: 127.0.0.1:9500
 ```
 
 `gateway-service` 通过 `rabbitmq` 配置发布访问日志：

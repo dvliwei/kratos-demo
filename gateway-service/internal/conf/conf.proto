@@ -19,6 +19,10 @@ message Clients {
   GameApp game_app = 2;
   // 设备服务配置
   Device device = 3;
+  GameUser game_user = 4;
+}
+message GameUser {
+  string endpoint = 1;
 }
 message Device {
   // 设备服务地址

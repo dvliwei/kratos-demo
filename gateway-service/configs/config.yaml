@@ -23,6 +23,8 @@ clients:
     endpoint: 127.0.0.1:9200
   device:
     endpoint: 127.0.0.1:9400
+  game_user:
+    endpoint: 127.0.0.1:9500
 auth:
   jwt:
     password: change-me-user-service-jwt-secret

@@ -127,6 +127,64 @@ func TestMySQLPlayerLifecycle(t *testing.T) {
 	if err != nil || count != 5 {
 		t.Fatalf("reserved table included: %d %v", count, err)
 	}
+	loginRepo := NewGameUserLoginRepo(database, log.NewStdLogger(os.Stderr))
+	login, err := biz.NewGameUserLoginUsecase(loginRepo, &conf.Auth{JwtSecret: strings.Repeat("s", 32), ExpireSeconds: 3600})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.Update(ctx, 102, map[string]any{"lock_status": int32(0)}); err != nil {
+		t.Fatal(err)
+	}
+	credentials := biz.LoginInput{Account: "g102", Password: strings.Repeat("a", 32)}
+	if _, err := login.Login(ctx, biz.LoginInput{Account: "g102", Password: strings.Repeat("A", 32)}); errors.Code(err) != 401 {
+		t.Fatalf("case-sensitive password: %v", err)
+	}
+	session, err := login.Login(ctx, credentials)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var token string
+	if err := db.Raw("SELECT token FROM tab_user_2 WHERE user_id=102").Scan(&token).Error; err != nil || token != session.Token || len(token) > 500 {
+		t.Fatalf("session not saved: %v", err)
+	}
+	second, err := login.Login(ctx, credentials)
+	if err != nil || second.Token == session.Token {
+		t.Fatalf("session not rotated: %v", err)
+	}
+	if err := db.Raw("SELECT token FROM tab_user_2 WHERE user_id=102").Scan(&token).Error; err != nil || token != second.Token {
+		t.Fatalf("latest session not stored: %v", err)
+	}
+	if _, err := login.Login(ctx, biz.LoginInput{Account: "g199", Password: strings.Repeat("a", 32)}); errors.Code(err) != 403 {
+		t.Fatalf("locked login: %v", err)
+	}
+	// Legacy account names are only unique within a shard.
+	if err := r.Create(ctx, &biz.GameUser{UserID: 301, Account: "g102", Password: strings.Repeat("b", 32)}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := login.Login(ctx, credentials); errors.Code(err) != 401 {
+		t.Fatalf("ambiguous account accepted: %v", err)
+	}
+	hint := int64(102)
+	credentials.UserID = &hint
+	if _, err := login.Login(ctx, credentials); err != nil {
+		t.Fatalf("shard hint login: %v", err)
+	}
+	stale, err := loginRepo.FindForLogin(ctx, "g102", &hint)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.Update(ctx, 102, map[string]any{"lock_status": int32(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := loginRepo.SaveLoginToken(ctx, stale, "must-not-be-saved"); errors.Code(err) != 401 {
+		t.Fatalf("concurrent lock ignored: %v", err)
+	}
+	if err := r.Delete(ctx, 102); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := login.Login(ctx, credentials); errors.Code(err) != 401 {
+		t.Fatalf("deleted login accepted: %v", err)
+	}
 	// Corrupt/missing shards must cause an error, never a misleading partial result.
 	if err := db.Exec("DROP TABLE tab_user_88").Error; err != nil {
 		t.Fatal(err)
@@ -134,7 +192,7 @@ func TestMySQLPlayerLifecycle(t *testing.T) {
 	if _, err := r.Count(ctx, biz.Search{}); err == nil {
 		t.Fatal("missing shard was ignored")
 	}
-	id := int64(102)
+	id := int64(100)
 	if count, err := r.Count(ctx, biz.Search{UserID: &id}); err != nil || count != 1 {
 		t.Fatalf("point query touched unrelated shard: %d %v", count, err)
 	}

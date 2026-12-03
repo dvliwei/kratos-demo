@@ -62,6 +62,25 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/gateway.v1.ListGameAppsReply'
+    /v1/game_users/login:
+        post:
+            tags:
+                - GatewayService
+            description: 游戏玩家账号密码登录
+            operationId: GatewayService_LoginGameUser
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/gateway.v1.GameUserLoginRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/gateway.v1.GameUserLoginReply'
     /v1/login:
         post:
             tags:
@@ -246,6 +265,28 @@ components:
                     type: integer
                     description: optional 表示字段是可选的，可以不提供
                     format: int32
+        gateway.v1.GameUserLoginReply:
+            type: object
+            properties:
+                userId:
+                    type: string
+                account:
+                    type: string
+                nickName:
+                    type: string
+                token:
+                    type: string
+                expiresAt:
+                    type: string
+        gateway.v1.GameUserLoginRequest:
+            type: object
+            properties:
+                account:
+                    type: string
+                password:
+                    type: string
+                userId:
+                    type: string
         gateway.v1.GetGameAppReply:
             type: object
             properties:

@@ -64,7 +64,7 @@ func authMiddleware(jwtManager *jwt.Manager, redisClient *redis.Client) func(htt
 }
 
 func skipAuth(r *http.Request) bool {
-	return r.Method == http.MethodPost && r.URL.Path == "/v1/login"
+	return r.Method == http.MethodPost && (r.URL.Path == "/v1/login" || r.URL.Path == "/v1/game_users/login")
 }
 
 func userTokenKey(userID uint64) string {

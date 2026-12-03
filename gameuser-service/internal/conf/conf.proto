@@ -6,6 +6,11 @@ message Bootstrap {
   Server server = 1;
   Data data = 2;
   int64 node_id = 3;
+  Auth auth = 4;
+}
+message Auth {
+  string jwt_secret = 1;
+  int64 expire_seconds = 2;
 }
 message Server {
   message HTTP {
