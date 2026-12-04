@@ -4,6 +4,7 @@ use (
 	./accesslog-service
 	./device-service
 	./gameapp-service
+	./gamepay-service
 	./gameuser-service
 	./gateway-service
 	./user-service

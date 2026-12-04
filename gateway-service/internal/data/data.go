@@ -10,7 +10,7 @@ import (
 )
 
 // ProviderSet is data providers.
-var ProviderSet = wire.NewSet(NewData, NewGreeterRepo, NewUserRepo, NewGameAppRepo, NewDeviceRepo, NewGameUserRepo)
+var ProviderSet = wire.NewSet(NewData, NewGreeterRepo, NewUserRepo, NewGameAppRepo, NewDeviceRepo, NewGameUserRepo, NewGamePayRepo)
 
 // Data .
 type Data struct {

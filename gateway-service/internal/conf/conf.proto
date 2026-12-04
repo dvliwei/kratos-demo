@@ -20,6 +20,12 @@ message Clients {
   // 设备服务配置
   Device device = 3;
   GameUser game_user = 4;
+
+  GamePay game_pay = 5;
+}
+
+message GamePay {
+  string endpoint = 1;
 }
 message GameUser {
   string endpoint = 1;

@@ -217,6 +217,18 @@ auth:
 
 ## 常用命令
 
+在项目根目录执行全部服务的代码生成和构建：
+
+```bash
+make all
+```
+
+按顺序执行 API（含 HTTP/gRPC 和各服务的 `openapi.yaml`）、配置 protobuf、Wire 和二进制构建。根目录的 `make` 默认执行相同流程，`make -j` 也会保持阶段顺序；任一步失败立即停止。
+
+服务目录通过根目录下的 `*-service/go.mod` 自动发现，包含 `gamepay-service`。新增服务沿用该目录结构并提供 `api`、`config`、`build` 目标后，会自动纳入统一流程；Wire 从 `cmd/*/wire.go` 自动发现。各服务仍负责自己的 proto 搜索路径和生成参数。
+
+也可在根目录分别执行 `make api`、`make config`、`make generate`，仅更新 API/OpenAPI、配置代码或 Wire。
+
 在单个服务目录下执行：
 
 ```bash
@@ -229,7 +241,7 @@ go test ./...
 make api
 ```
 
-当前 `gameapp-service` 和 `gateway-service` 的 proto 使用了 proto3 `optional` 字段，`Makefile` 中需要包含：
+当前 `gameapp-service`、`gameuser-service` 和 `gateway-service` 的 proto 使用了 proto3 `optional` 字段，`Makefile` 中需要包含：
 
 ```bash
 --experimental_allow_proto3_optional

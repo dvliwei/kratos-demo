@@ -37,6 +37,7 @@ config:
 # generate api proto
 api:
 	protoc --proto_path=./api \
+	       --proto_path=../gamepay-service/api \
 	       --proto_path=./third_party \
 	       --experimental_allow_proto3_optional \
  	       --go_out=paths=source_relative:./api \

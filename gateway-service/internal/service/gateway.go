@@ -12,6 +12,7 @@ package service
 
 import (
 	"context"
+	gamepayv1 "gamepay-service/api/gamepay/v1"
 	v1 "gateway-service/api/gateway/v1"
 	"gateway-service/internal/biz"
 	"strconv"
@@ -26,14 +27,16 @@ type GatewayService struct {
 	gameAppUC  *biz.GameAppUseCase
 	deviceUC   *biz.DeviceUseCase
 	gameUserUC *biz.GameUserUseCase
+	gamePayUC  *biz.GamePayUseCase
 }
 
-func NewGatewayService(uc *biz.UserUseCase, gameAppUC *biz.GameAppUseCase, deviceUC *biz.DeviceUseCase, gameUserUC *biz.GameUserUseCase) *GatewayService {
+func NewGatewayService(uc *biz.UserUseCase, gameAppUC *biz.GameAppUseCase, deviceUC *biz.DeviceUseCase, gameUserUC *biz.GameUserUseCase, gamePayUC *biz.GamePayUseCase) *GatewayService {
 	return &GatewayService{
 		uc:         uc,
 		gameAppUC:  gameAppUC,
 		deviceUC:   deviceUC,
 		gameUserUC: gameUserUC,
+		gamePayUC:  gamePayUC,
 	}
 }
 
@@ -191,5 +194,83 @@ func (a *GatewayService) GetUserDeviceInfo(ctx context.Context, req *v1.GetUserD
 	return &v1.GetUserDeviceReply{
 		DeviceId:   strconv.FormatUint(device.ID, 10),
 		DeviceName: device.Name,
+	}, nil
+}
+
+func (a *GatewayService) GetGamePayOrder(
+	ctx context.Context,
+	req *v1.GetGamePayOrderRequest,
+) (*v1.GetGamePayOrderReply, error) {
+	order, err := a.gamePayUC.GetOrder(
+		ctx,
+		req.GetGameId(),
+		req.GetOrderNo(),
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return &v1.GetGamePayOrderReply{
+		OrderNo:   order.OrderNo,
+		UserId:    order.UserID,
+		PayAmount: order.PayAmount,
+		Status:    order.Status,
+	}, nil
+}
+
+func (a *GatewayService) ListGamePayOrdersWithPage(
+	ctx context.Context,
+	req *gamepayv1.ListOrdersRequest,
+) (*gamepayv1.ListOrdersReply, error) {
+	result, err := a.gamePayUC.ListOrdersWithPage(
+		ctx,
+		req.GetGameId(),
+		req.GetPage(),
+		req.GetPageSize(),
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	orders := make(
+		[]*gamepayv1.GetOrderReply,
+		0,
+		len(result.Orders),
+	)
+
+	for _, order := range result.Orders {
+		orders = append(orders, &gamepayv1.GetOrderReply{
+			OrderNo:   order.OrderNo,
+			UserId:    order.UserID,
+			PayAmount: order.PayAmount,
+			Status:    order.Status,
+		})
+	}
+
+	return &gamepayv1.ListOrdersReply{
+		Orders:   orders,
+		Total:    result.Total,
+		Page:     result.Page,
+		PageSize: result.PageSize,
+	}, nil
+}
+
+func (a *GatewayService) CreateGamePayOrder(
+	ctx context.Context,
+	req *gamepayv1.CreateOrderRequest,
+) (*gamepayv1.CreateOrderReply, error) {
+	order, err := a.gamePayUC.CreateOrder(
+		ctx,
+		req,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return &gamepayv1.CreateOrderReply{
+		GameId:    order.GameId,
+		OrderNo:   order.OrderNo,
+		PayAmount: order.PayAmount,
+		Status:    order.Status,
 	}, nil
 }

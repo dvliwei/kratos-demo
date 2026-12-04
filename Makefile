@@ -1,13 +1,9 @@
-SERVICES := user-service gameapp-service gateway-service accesslog-service device-service gameuser-service
+SERVICES := $(patsubst %/go.mod,%,$(wildcard *-service/go.mod))
 
-# 每个服务的 wire.go 所在目录（相对于服务目录）
-WIRE_DIRS := \
-	user-service:cmd/user-service \
-	gameapp-service:cmd/gameapp-service \
-	gateway-service:cmd/gateway-service \
-	accesslog-service:cmd/accesslog-service \
-	device-service:cmd/device.service \
-	gameuser-service:cmd/gameuser-service
+# 兼容 cmd/device.service 等命令目录名称。
+WIRE_DIRS := $(foreach service,$(SERVICES),$(patsubst %/wire.go,%,$(wildcard $(service)/cmd/*/wire.go)))
+
+.DEFAULT_GOAL := all
 
 DOCKER ?= docker
 IMAGE_REGISTRY ?= kratos-demo
@@ -25,36 +21,40 @@ GATEWAY_SERVICE_CONTAINER ?= gateway-service
 .PHONY: generate
 generate:
 	@set -e; \
-	for pair in $(WIRE_DIRS); do \
-		service=$${pair%%:*}; \
-		wire_dir=$${pair#*:}; \
-		echo "[wire] $$service -> $$wire_dir"; \
-		(cd $$service/$$wire_dir && GOWORK=off wire); \
+	for wire_dir in $(WIRE_DIRS); do \
+		echo "[wire] $$wire_dir"; \
+		(cd "$$wire_dir" && GOWORK=off wire); \
 	done
 
 .PHONY: api
 api:
-	@for service in $(SERVICES); do \
+	@set -e; \
+	for service in $(SERVICES); do \
 		echo "[api] $$service"; \
-		$(MAKE) -C $$service api; \
+		GOWORK=off $(MAKE) -C "$$service" api; \
 	done
 
 .PHONY: config
 config:
-	@for service in $(SERVICES); do \
+	@set -e; \
+	for service in $(SERVICES); do \
 		echo "[config] $$service"; \
-		$(MAKE) -C $$service config; \
+		GOWORK=off $(MAKE) -C "$$service" config; \
 	done
 
 .PHONY: generate-all
-generate-all: api config generate
+generate-all:
+	$(MAKE) api
+	$(MAKE) config
+	$(MAKE) generate
 	@echo "✅ proto + wire 全部生成完成"
 
 .PHONY: all
 all: generate-all
-	@for service in $(SERVICES); do \
+	@set -e; \
+	for service in $(SERVICES); do \
 		echo "[build] $$service"; \
-		GOWORK=off $(MAKE) -C $$service build; \
+		GOWORK=off $(MAKE) -C "$$service" build; \
 	done
 	@echo "✅ all 完成"
 

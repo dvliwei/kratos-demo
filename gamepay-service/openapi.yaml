@@ -1,0 +1,48 @@
+# Generated with protoc-gen-openapi
+# https://github.com/google/gnostic/tree/master/cmd/protoc-gen-openapi
+
+openapi: 3.0.3
+info:
+    title: GamePay API
+    version: 0.0.1
+paths:
+    /v1/game_pay/{gameId}/orders/{orderNo}:
+        get:
+            tags:
+                - GamePay
+            operationId: GamePay_GetOrder
+            parameters:
+                - name: gameId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: orderNo
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/gamepay.v1.GetOrderReply'
+components:
+    schemas:
+        gamepay.v1.GetOrderReply:
+            type: object
+            properties:
+                orderNo:
+                    type: string
+                userId:
+                    type: string
+                payAmount:
+                    type: number
+                    format: double
+                status:
+                    type: integer
+                    format: int32
+tags:
+    - name: GamePay

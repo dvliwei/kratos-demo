@@ -44,9 +44,17 @@ func wireApp(confServer *conf.Server, confData *conf.Data, clients *conf.Clients
 		return nil, nil, err
 	}
 	gameUserUseCase := biz.NewGameUserUseCase(gameUserRepo)
-	gatewayService := service.NewGatewayService(userUseCase, gameAppUseCase, deviceUseCase, gameUserUseCase)
-	accessLogPublisher, cleanup3, err := server.NewAccessLogPublisher(rabbitMQConfig, logger)
+	gamePayRepo, cleanup3, err := data.NewGamePayRepo(clients)
 	if err != nil {
+		cleanup2()
+		cleanup()
+		return nil, nil, err
+	}
+	gamePayUseCase := biz.NewGamePayUseCase(gamePayRepo)
+	gatewayService := service.NewGatewayService(userUseCase, gameAppUseCase, deviceUseCase, gameUserUseCase, gamePayUseCase)
+	accessLogPublisher, cleanup4, err := server.NewAccessLogPublisher(rabbitMQConfig, logger)
+	if err != nil {
+		cleanup3()
 		cleanup2()
 		cleanup()
 		return nil, nil, err
@@ -54,6 +62,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, clients *conf.Clients
 	httpServer := server.NewHTTPServer(confServer, jwtAuthConfig, dataData, greeterService, gatewayService, accessLogPublisher, logger)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
+		cleanup4()
 		cleanup3()
 		cleanup2()
 		cleanup()

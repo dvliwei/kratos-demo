@@ -10,7 +10,7 @@ require (
 	github.com/google/wire v0.7.0
 	github.com/rabbitmq/amqp091-go v1.11.0
 	github.com/redis/go-redis/v9 v9.24.1
-	go.uber.org/automaxprocs v1.5.1
+	go.uber.org/automaxprocs v1.6.0
 	google.golang.org/genproto/googleapis/api v0.0.0-20240528184218-531527333157
 	google.golang.org/grpc v1.65.0
 	google.golang.org/protobuf v1.34.1
@@ -19,6 +19,7 @@ require (
 
 require (
 	dario.cat/mergo v1.0.0 // indirect
+	gamepay-service v0.0.0
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/fsnotify/fsnotify v1.6.0 // indirect
 	github.com/go-kratos/aegis v0.2.0 // indirect
@@ -46,3 +47,5 @@ replace gameapp-service => ../gameapp-service
 replace gameuser-service => ../gameuser-service
 
 replace user-service => ../user-service
+
+replace gamepay-service => ../gamepay-service

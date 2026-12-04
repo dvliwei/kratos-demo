@@ -48,7 +48,7 @@ func TestGameUserHTTPLoginThroughGRPC(t *testing.T) {
 	}
 	defer conn.Close()
 	repo := &gameUserRepo{client: v1.NewGameUserClient(conn)}
-	app := service.NewGatewayService(nil, nil, nil, biz.NewGameUserUseCase(repo))
+	app := service.NewGatewayService(nil, nil, nil, biz.NewGameUserUseCase(repo), nil)
 	h := khttp.NewServer()
 	gatev1.RegisterGatewayServiceHTTPServer(h, app)
 	for _, tt := range []struct {

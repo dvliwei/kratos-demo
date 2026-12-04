@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package gamepay.v1;
+
+option go_package = "gamepay-service/api/gamepay/v1;v1";
+
+import "google/api/annotations.proto";
+
+service GamePay {
+  rpc GetOrder(GetOrderRequest) returns (GetOrderReply) {
+    option (google.api.http) = {
+      get: "/v1/game_pay/{game_id}/orders/{order_no}"
+    };
+  }
+
+  //分页查询订单
+  rpc ListOrdersWithPage(ListOrdersRequest) returns (ListOrdersReply);
+
+  //下单创建订单
+  rpc CreateOrder(CreateOrderRequest) returns (CreateOrderReply) ;
+}
+
+message GetOrderRequest {
+  int64 game_id = 1;
+  string order_no = 2;
+}
+
+message GetOrderReply {
+  string order_no = 1;
+  int64 user_id = 2;
+  double pay_amount = 3;
+  int32 status = 4;
+}
+
+message  ListOrdersRequest {
+  int64 game_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message ListOrdersReply {
+  repeated  GetOrderReply orders = 1;
+  int64 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message  CreateOrderRequest {
+  int64 game_id = 1; //游戏id
+  int64 user_id = 2; //用户id
+  string app_id = 3; //游戏appid
+  string server_id = 4; //区服id
+  string game_play_id = 5; //玩家游戏内id
+  string props_name = 6; //商品名称
+  string props_id = 7; //商品id
+  double pay_amount = 8; //支付金额(最小单位元)
+  string pay_currency = 9; //货币单位
+  string extend = 11; //通知游戏方扩展(一般是游戏方透传)用于返回给游戏方
+  string sdk_version = 12; //sdk版本
+  string receipt_md5 = 17;
+  string phone_model = 19;
+  string phone_system_version = 20;
+  string game_player_name = 21;
+  string promo_code = 22;
+  string pay_sway = 23;
+  string pay_ip = 24; //支付ip
+}
+
+message CreateOrderReply {
+  string order_no = 1;
+  int64 game_id = 2;
+  int32 status = 5;
+  double pay_amount = 6;
+}

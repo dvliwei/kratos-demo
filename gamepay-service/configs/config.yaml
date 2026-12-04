@@ -1,0 +1,17 @@
+# Each concurrent gamepay-service instance requires a unique node ID (0-1023).
+node_id: 0
+server:
+  http:
+    addr: 127.0.0.1:8120
+    timeout: 1s
+  grpc:
+    addr: 127.0.0.1:9600
+    timeout: 1s
+data:
+  database:
+    driver: mysql
+    source: root:root123456@tcp(127.0.0.1:3306)/game_sdk_cn?parseTime=True&loc=Local
+  redis:
+    addr: 127.0.0.1:6379
+    read_timeout: 0.2s
+    write_timeout: 0.2s

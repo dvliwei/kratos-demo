@@ -25,6 +25,8 @@ clients:
     endpoint: 127.0.0.1:9400
   game_user:
     endpoint: 127.0.0.1:9500
+  game_pay:
+    endpoint: 127.0.0.1:9600
 auth:
   jwt:
     password: change-me-user-service-jwt-secret

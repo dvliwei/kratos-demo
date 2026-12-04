@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"fmt"
+	"gateway-service/internal/pkg/clientip"
 	"net/http"
 
 	"gateway-service/internal/pkg/jwt"
@@ -58,6 +59,8 @@ func authMiddleware(jwtManager *jwt.Manager, redisClient *redis.Client) func(htt
 				ID:   claims.UserID,
 				Name: claims.Name,
 			})
+			// 将客户端IP地址添加到上下文中
+			ctx = clientip.NewContext(ctx, clientip.GetClientIP(r))
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}

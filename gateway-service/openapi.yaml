@@ -62,6 +62,82 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/gateway.v1.ListGameAppsReply'
+    /v1/game_pay/{gameId}/orders:
+        get:
+            tags:
+                - GatewayService
+            operationId: GatewayService_ListGamePayOrders
+            parameters:
+                - name: gameId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/gamepay.v1.ListOrdersReply'
+        post:
+            tags:
+                - GatewayService
+            description: 创建游戏支付订单
+            operationId: GatewayService_CreateGamePayOrder
+            parameters:
+                - name: gameId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/gamepay.v1.CreateOrderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/gamepay.v1.CreateOrderReply'
+    /v1/game_pay/{gameId}/orders/{orderNo}:
+        get:
+            tags:
+                - GatewayService
+            description: 查询游戏支付订单
+            operationId: GatewayService_GetGamePayOrder
+            parameters:
+                - name: gameId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: orderNo
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/gateway.v1.GetGamePayOrderReply'
     /v1/game_users/login:
         post:
             tags:
@@ -218,6 +294,87 @@ paths:
                                 $ref: '#/components/schemas/gateway.v1.UpdateUserNameReply'
 components:
     schemas:
+        gamepay.v1.CreateOrderReply:
+            type: object
+            properties:
+                orderNo:
+                    type: string
+                gameId:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                payAmount:
+                    type: number
+                    format: double
+        gamepay.v1.CreateOrderRequest:
+            type: object
+            properties:
+                gameId:
+                    type: string
+                userId:
+                    type: string
+                appId:
+                    type: string
+                serverId:
+                    type: string
+                gamePlayId:
+                    type: string
+                propsName:
+                    type: string
+                propsId:
+                    type: string
+                payAmount:
+                    type: number
+                    format: double
+                payCurrency:
+                    type: string
+                extend:
+                    type: string
+                sdkVersion:
+                    type: string
+                receiptMd5:
+                    type: string
+                phoneModel:
+                    type: string
+                phoneSystemVersion:
+                    type: string
+                gamePlayerName:
+                    type: string
+                promoCode:
+                    type: string
+                paySway:
+                    type: string
+                payIp:
+                    type: string
+        gamepay.v1.GetOrderReply:
+            type: object
+            properties:
+                orderNo:
+                    type: string
+                userId:
+                    type: string
+                payAmount:
+                    type: number
+                    format: double
+                status:
+                    type: integer
+                    format: int32
+        gamepay.v1.ListOrdersReply:
+            type: object
+            properties:
+                orders:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/gamepay.v1.GetOrderReply'
+                total:
+                    type: string
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
         gateway.v1.CreateUserReply:
             type: object
             properties:
@@ -292,6 +449,19 @@ components:
             properties:
                 gameApp:
                     $ref: '#/components/schemas/gateway.v1.GameAppInfo'
+        gateway.v1.GetGamePayOrderReply:
+            type: object
+            properties:
+                orderNo:
+                    type: string
+                userId:
+                    type: string
+                payAmount:
+                    type: number
+                    format: double
+                status:
+                    type: integer
+                    format: int32
         gateway.v1.GetUserDeviceReply:
             type: object
             properties:
